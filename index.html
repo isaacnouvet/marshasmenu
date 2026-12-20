@@ -321,7 +321,8 @@ async function online(cfg){
         first=false;ref={set:d=>D.setDoc(doc,d)};if(s.exists()&&Array.isArray(s.data().pages))S=clean(s.data());else local();open('Changes save online as you type')}
       else if(s.exists()&&!s.metadata.hasPendingWrites)take(s.data())},
     e=>{ref=null;ready=false;render();say(e.code==='permission-denied'?`${user.email} can’t open this menu. Add that address to the Firestore rules.`:'The saved menu didn’t load. Check your connection and reload.')})})}
-if(FIREBASE_CONFIG.apiKey)online(FIREBASE_CONFIG).catch(()=>{local();open('Firebase didn’t load. Changes stay in this browser; use Save file for a backup.')});
+const CFG=(typeof FIREBASE_CONFIG!=='undefined'&&FIREBASE_CONFIG)||(typeof firebaseConfig!=='undefined'&&firebaseConfig)||{};
+if(CFG.apiKey)online(CFG).catch(()=>{local();open('Firebase didn’t load. Changes stay in this browser; use Save file for a backup.')});
 else{local();open('Saves in this browser only')}
 }</script>
 </body></html>
