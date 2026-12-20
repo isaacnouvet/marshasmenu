@@ -34,6 +34,7 @@ header{background:var(--deep);padding:14px max(16px,3vw) 10px;z-index:9}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:1160px;margin:auto}
 h1{font:400 32px/1.05 Cor,"Cormorant Garamond",Garamond,serif;margin:0}
 #status{margin:0 auto 0 8px;font-size:15px;color:#e8cdbf;flex:1 1 60%}
+#login{display:flex;flex-wrap:wrap;gap:8px;max-width:1160px;margin:10px auto 0}#login[hidden]{display:none}#login input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid #93606f;border-radius:4px;background:#fbf1e8;color:#24120a;flex:1 1 220px}
 #tabs{display:flex;gap:4px;overflow-x:auto;max-width:1160px;margin:8px auto 0;padding:3px}
 #tabs button{flex:none;border-color:transparent;padding:0 10px}
 #tabs .plus{border-color:#93606f}
@@ -41,6 +42,7 @@ h1{font:400 32px/1.05 Cor,"Cormorant Garamond",Garamond,serif;margin:0}
 <header>
 <div class="bar"><h1>Marsha menu booklet</h1><p id="status" role="status">Opening…</p>
 <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="saveFile">Save file</button><button id="openFile">Open file</button><input id="pick" type="file" accept=".json,application/json" hidden><button id="sign" hidden>Sign in</button><button id="shop">Print shop PDF</button><button id="fold" class="go">Fold and staple PDF</button></div>
+<form id="login" hidden><input id="em" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><button class="go">Sign in</button><button type="button" id="forgot">Forgot password</button><button type="button" id="goog">Use Google instead</button><button type="button" id="cancel">Cancel</button></form>
 <nav id="tabs" aria-label="Booklet pages"></nav>
 </header>
 <style>
@@ -309,12 +311,19 @@ async function online(cfg){
   const V='https://www.gstatic.com/firebasejs/12.12.0/firebase-',sign=$('sign');say('Connecting…');
   const[A,U,D]=await Promise.all(['app','auth','firestore'].map(m=>import(V+m+'.js')));
   const app=A.initializeApp(cfg),auth=U.getAuth(app),doc=D.doc(D.getFirestore(app),'menus','marsha');let stop=null;
+  const form=$('login'),em=$('em'),pw=$('pw'),msg=e=>({'auth/invalid-credential':'That email or password isn’t right.','auth/wrong-password':'That email or password isn’t right.','auth/user-not-found':'That email or password isn’t right.','auth/invalid-email':'Check the email address.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/operation-not-allowed':'Turn on this sign-in method in Firebase > Authentication > Sign-in method.','auth/unauthorized-domain':'Add this site’s address to Firebase > Authentication > Settings > Authorized domains.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/popup-closed-by-user':'Sign in to edit and save','auth/cancelled-popup-request':'Sign in to edit and save'}[e?.code]||'Sign-in didn’t work. Try again.');
   sign.hidden=false;sign.onclick=async()=>{
     if(auth.currentUser){if(dirty||writing){clearTimeout(timer);await flush();if(dirty||writing){say('Still saving. Try signing out again in a moment.');return}}try{localStorage.removeItem(KEY)}catch{}await U.signOut(auth);location.reload();return}
-    try{await U.signInWithPopup(auth,new U.GoogleAuthProvider())}
-    catch(e){say({'auth/popup-blocked':'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.','auth/unauthorized-domain':'Add this site’s address to Firebase > Authentication > Settings > Authorized domains.','auth/operation-not-allowed':'Turn on Google sign-in in Firebase > Authentication.','auth/popup-closed-by-user':'Sign in to edit and save','auth/cancelled-popup-request':'Sign in to edit and save'}[e.code]||'Sign-in didn’t work. Try again.')}};
+    form.hidden=!form.hidden;if(!form.hidden)em.focus()};
+  form.onsubmit=async e=>{e.preventDefault();say('Signing in…');try{await U.signInWithEmailAndPassword(auth,em.value.trim(),pw.value);pw.value='';form.hidden=true}catch(err){say(msg(err))}};
+  $('cancel').onclick=()=>{form.hidden=true;pw.value=''};
+  $('forgot').onclick=async()=>{if(!em.value.trim()){say('Type your email first, then click Forgot password.');em.focus();return}
+    try{await U.sendPasswordResetEmail(auth,em.value.trim());say('If that email has an account, a reset link is on its way.')}catch(err){say(msg(err))}};
+  $('goog').onclick=async()=>{const p=new U.GoogleAuthProvider();try{await U.signInWithPopup(auth,p);form.hidden=true}
+    catch(err){if(err.code==='auth/popup-blocked'){say('Pop-up blocked, so opening Google sign-in in this tab…');try{await U.signInWithRedirect(auth,p)}catch(e2){say(msg(e2))}}else say(msg(err))}};
+  U.getRedirectResult(auth).catch(err=>say(msg(err)));
   U.onAuthStateChanged(auth,user=>{stop?.();stop=null;ref=null;sign.textContent=user?'Sign out':'Sign in';
-    if(!user){say('Sign in to edit and save');return}
+    if(!user){say('Click Sign in to edit and save');return}
     say('Loading the saved menu…');let first=true;
     stop=D.onSnapshot(doc,s=>{
       if(first){if(!s.exists()&&s.metadata.fromCache){say('Offline. Waiting for the saved menu…');return}
