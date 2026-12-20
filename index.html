@@ -77,7 +77,10 @@ details{position:relative}summary{list-style:none;display:flex;align-items:cente
 .n{font-weight:600;letter-spacing:.2px;font-size:calc(20px*var(--z));line-height:1.2}
 .p{font-size:calc(18px*var(--z));line-height:1.3;min-width:34px;text-align:right;max-width:150px}
 .d{grid-column:1;font-size:calc(17px*var(--z));line-height:1.25;color:#4d3a2b;text-wrap:pretty}
-.v{grid-column:1;font-style:italic;font-size:calc(15px*var(--z));line-height:1.3;color:#6b5138}.row:not(.sel) :is(.d,.v):empty,.nop .p{display:none}
+.v{grid-column:1;font-style:italic;font-size:calc(15px*var(--z));line-height:1.3;color:#6b5138}.row:not(.sel) :is(.d,.v):empty,.nop .p,.pg:not(.vin) .y{display:none}
+.pg.vin .list{text-align:left}.pg.vin .row{grid-template-columns:minmax(0,1fr) 3em 4.4em;column-gap:16px}
+.pg.vin .n,.pg.vin .d,.pg.vin .v{grid-column:1}.pg.vin .y,.pg.vin .p{grid-row:1;text-align:right;max-width:none;font-size:calc(18px*var(--z));line-height:1.2}.pg.vin .y{grid-column:2}.pg.vin .p{grid-column:3}
+.pg.vin .h{grid-column:1/-1}.pg.vin .y:empty::before,.pg.vin .p:empty::before{position:absolute;right:0}
 .h{grid-column:1/-1;font:italic 500 calc(21px*var(--z))/1.2 Cor,"Cormorant Garamond",Garamond,serif;color:var(--bronze);letter-spacing:.3px;min-height:1.2em}
 .row.sub{margin-bottom:calc(var(--g,20)*-.72px)}.row.sub+.sub{margin-top:calc(var(--g,20)*.72px)}
 .mid{text-align:center}.mid .head{align-self:center}.mid .row{grid-template-columns:minmax(0,1fr)}.mid .p{text-align:center;max-width:none}.mid .p{order:4}.mid .v{order:3}.mid .d{order:2}.mid .s:empty::before,.mid .o:empty::before{left:0;right:0}
@@ -105,7 +108,7 @@ body.drag,body.drag *{cursor:grabbing!important;user-select:none}.lift{opacity:.
 </style>
 <main><div id="book"></div>
 <div class="hint"><p>Click any text to type over it; Enter jumps to the next field, and blank fields don’t print.</p>
-<p>Drag the dots beside an item to move it, even to another page. You can also paste rows from a spreadsheet: name, description, price. To hide or show prices on a page, use More above it.</p>
+<p>Drag the dots beside an item to move it, even to another page. You can also paste rows from a spreadsheet: name, description, price (or name, region, vintage, price on the Wine page). To hide or show prices on a page, use More above it.</p>
 <p>Save file downloads a backup of the whole menu. Open file brings one back, and Undo reverses it.</p>
 <p>Each page is 5.5 × 8.5 in. For the fold and staple PDF, print on letter paper, landscape, both sides, flipped on the short edge, at actual size. The print shop PDF has single pages in order with a ⅛ in bleed.</p></div></main>
 <script>
@@ -125,16 +128,16 @@ const $=i=>document.getElementById(i),book=$('book'),KEY='marsha-booklet';
 // The sign's lettering, redrawn as outlines: M A R S H A and the offset underline.
 const SIGN=["M34 0L52 0L159 197L268 0L282 0L282 440L230 440L230 122L140 264L50 118L50 440L34 440Z","M414 0L428 0L536 440L480 440L428 250L370 250L318 440L300 440ZM405 122L373 239L425 239Z","M560 0L630 0C702 0 746 62 746 144C746 214 712 266 652 284L746 440L688 440L612 292L612 440L560 440ZM612 12L612 280C664 280 696 222 696 146C696 66 668 12 612 12Z","M914 80C916 26 890 0 852 0C810 0 784 32 784 84C784 172 892 250 892 345C892 398 876 428 842 428C800 428 776 390 771 332L756 334C756 402 792 440 842 440C902 440 940 400 940 330C940 226 826 162 826 74C826 34 834 12 854 12C884 12 901 36 899 80Z","M962 0L1012 0L1012 162L1108 162L1108 0L1158 0L1158 440L1108 440L1108 174L1012 174L1012 440L962 440Z","M1264 0L1278 0L1384 505L1328 505L1291 343L1210 343L1188 440L1170 440ZM1256 134L1213 331L1288 331Z","M230 484L1158 484L1158 493L230 493Z"];
 const SX=61,SY=322,SK=.2865;
-const it=(n,d,p,v='')=>({n,d,p,v}),sub=h=>({h});
+const it=(n,d,p,v='',y='')=>({n,d,p,v,y}),sub=h=>({h});
 const start={"dark": false, "line": "A return to comfort", "q": "“I may be crazy, but that don’t make me wrong.”", "sig": "—MPJ", "b1": "", "b2": "", "b3": "", "pages": [
 {"t": "Cocktails", "s": "", "o": "", "mid": true, "price": true, "items": [{"n": "Pay It No Mind", "d": "(fig sour)", "p": "19", "v": ""}, {"n": "Star Martini", "d": "gin, white pine, dry vermouth, orange bitters", "p": "19", "v": ""}, {"n": "Between Revolutions", "d": "", "p": "19", "v": ""}, {"n": "Sylvia", "d": "Rye, sweet vermouth, black cherry", "p": "18", "v": ""}, {"n": "Tourmaline", "d": "Gin, lemon, sparkling wine", "p": "17", "v": ""}]},
 {"t": "Prix Fixe", "s": "", "o": "Please tell your server about any allergies.", "mid": true, "price": false, "items": [{"h": "Amuse Bouche"}, {"n": "Oyster with Granita", "d": "", "p": "", "v": ""}, {"h": "Bread Service"}, {"n": "Bacon Cheddar Biscuits, Lemon Sesame Focaccia", "d": "", "p": "", "v": ""}, {"h": "Fish"}, {"n": "Buttermilk Fried Monkfish", "d": "Kohlrabi Fresno slaw, champagne sauce, seaweed caviar", "p": "", "v": "Vegetarian option with mushrooms"}, {"h": "Pasta"}, {"n": "Open Ravioli", "d": "Seasonal vegetable, avgolemono, fennel", "p": "", "v": "Gluten-free option with celeriac"}, {"h": "Main Course"}, {"n": "Braised Duck", "d": "Beetroot purée, Beet chips, pomegranate", "p": "", "v": "Vegetarian option with cabbage"}, {"h": "Dessert"}, {"n": "Sticky Toffee Pudding", "d": "White port poached pear", "p": "", "v": ""}]},
-{"t": "Wine", "s": "", "o": "", "mid": true, "price": true, "items": [{"h": "Sparkling"}, {"n": "Crémant", "d": "Alsace, France", "p": "16 / 64", "v": ""}, {"h": "White"}, {"n": "Chablis", "d": "Burgundy, France", "p": "18 / 72", "v": ""}, {"n": "Albariño", "d": "Rías Baixas, Spain", "p": "15 / 60", "v": ""}, {"h": "Red"}, {"n": "Pinot Noir", "d": "Willamette Valley, Oregon", "p": "19 / 76", "v": ""}, {"n": "Barbera", "d": "Piedmont, Italy", "p": "16 / 64", "v": ""}, {"n": "Cabernet Sauvignon", "d": "Napa Valley, California", "p": "24 / 96", "v": ""}]},
+{"t": "Wine", "s": "", "o": "", "mid": true, "price": true, "items": [{"h": "Sparkling"}, {"n": "Crémant", "d": "Alsace, France", "p": "16 / 64", "v": "", "y": "NV"}, {"h": "White"}, {"n": "Chablis", "d": "Burgundy, France", "p": "18 / 72", "v": "", "y": "2022"}, {"n": "Albariño", "d": "Rías Baixas, Spain", "p": "15 / 60", "v": "", "y": "2023"}, {"h": "Red"}, {"n": "Pinot Noir", "d": "Willamette Valley, Oregon", "p": "19 / 76", "v": "", "y": "2021"}, {"n": "Barbera", "d": "Piedmont, Italy", "p": "16 / 64", "v": "", "y": "2021"}, {"n": "Cabernet Sauvignon", "d": "Napa Valley, California", "p": "24 / 96", "v": "", "y": "2019"}]},
 {"t": "Beer", "s": "", "o": "", "mid": true, "price": true, "items": [{"n": "Talea al Dente", "d": "italian-style pilsner, brooklyn, 12 oz", "p": "7", "v": "crisp, floral, hint of honey"}, {"n": "Three's Logical Conclusion", "d": "hazy ipa, brookyn, 16 oz", "p": "10", "v": "juicy, ripe, tropical"}, {"n": "Athletic Brewing Upside Down (NA)", "d": "golden ale, connecticut, 12 oz", "p": "8", "v": ""}]},
 {"t": "Zero Proof", "s": "", "o": "", "mid": true, "price": true, "items": [{"n": "Botanical Gimlet", "d": "aplos arise, curry leaf, lemon, club soda", "p": "12", "v": ""}, {"n": "", "d": "Pear, ginger, lemon, soda", "p": "12", "v": ""}]},
 {"t": "After Dinner", "s": "", "o": "", "mid": true, "price": true, "items": [{"n": "Espresso Martini", "d": "Vodka, espresso, coffee liqueur", "p": "18", "v": ""}, {"n": "Amaro", "d": "Served neat or over ice", "p": "14", "v": ""}]}]};
 const str=v=>String(v??'');
-const clean=d=>({dark:d.dark!==false,line:str(d.line),q:str(d.q),sig:str(d.sig),b1:str(d.b1),b2:str(d.b2),b3:str(d.b3),pages:(Array.isArray(d.pages)?d.pages:[]).map(p=>({t:str(p.t),s:str(p.s),o:str(p.o),mid:p.mid===true,price:p.price===true,items:(p.items||[]).map(x=>x.h!=null?{h:str(x.h)}:it(str(x.n),str(x.d),str(x.p),str(x.v)))}))});
+const clean=d=>({dark:d.dark!==false,line:str(d.line),q:str(d.q),sig:str(d.sig),b1:str(d.b1),b2:str(d.b2),b3:str(d.b3),pages:(Array.isArray(d.pages)?d.pages:[]).map(p=>({t:str(p.t),s:str(p.s),o:str(p.o),mid:p.mid===true,price:p.price===true,vin:p.vin==null?/wine/i.test(str(p.t)):p.vin===true,items:(p.items||[]).map(x=>x.h!=null?{h:str(x.h)}:it(str(x.n),str(x.d),str(x.p),str(x.v),str(x.y)))}))});
 let S=clean(start),sel=null,ready=false,past=[],future=[],lastKey='',lastT=0,bad=new Set(),stopDrag=null,waiting=null;
 let ref=null,timer=0,dirty=false,writing=false,drawing=false;
 const say=t=>$('status').textContent=t,copy=()=>clean(S),same=d=>JSON.stringify(clean(d))===JSON.stringify(S);
@@ -159,7 +162,7 @@ function svg(front){const N='http://www.w3.org/2000/svg',s=document.createElemen
   else s.setAttribute('aria-hidden','true');
   return s}
 
-const PH={t:['Page title','Page title'],s:['Short intro (optional)','Intro'],o:['Footnote (optional)','Footnote'],n:['Item name','Item name'],d:['Description','Description'],p:['Price','Price'],v:['Dietary option (optional)','Dietary option'],h:['Subheading','Subheading'],line:['Line under the name (optional)','Cover line'],q:['Quote (optional)','Back cover quote'],sig:['Signature (optional)','Quote signature'],b1:['Address (optional)','Back cover line 1'],b2:['Hours (optional)','Back cover line 2'],b3:['Website or phone (optional)','Back cover line 3']};
+const PH={t:['Page title','Page title'],s:['Short intro (optional)','Intro'],o:['Footnote (optional)','Footnote'],n:['Item name','Item name'],d:['Description','Description'],p:['Price','Price'],y:['Year','Vintage'],v:['Dietary option (optional)','Dietary option'],h:['Subheading','Subheading'],line:['Line under the name (optional)','Cover line'],q:['Quote (optional)','Back cover quote'],sig:['Signature (optional)','Quote signature'],b1:['Address (optional)','Back cover line 1'],b2:['Hours (optional)','Back cover line 2'],b3:['Website or phone (optional)','Back cover line 3']};
 function field(k,v,p,i,c){const e=el('div','f '+(c||k),v);e.dataset.k=k;e.dataset.p=p;if(i!=null)e.dataset.i=i;e.dataset.ph=PH[k][0];
   if(ready)e.contentEditable='true';e.spellcheck=k!=='p';e.setAttribute('role','textbox');e.setAttribute('aria-label',PH[k][1]+(i!=null?', item '+(i+1):''));return e}
 function slot(id,name,side,tools,page){const s=el('section','slot '+side);s.id=id;s.setAttribute('aria-label',name);const c=el('div','cap');c.append(el('b','',name),...tools);const f=el('div','frame');f.append(page);s.append(c,f);return s}
@@ -170,15 +173,15 @@ function render(){drawing=true;const n=S.pages.length,tot=n+2+blanks(),c=S.dark?
   const qq=el('div','qq');qq.append(field('q',S.q,'c',null,'q'),field('sig',S.sig,'c',null,'sig'));
   back.append(svg(false),qq,...['b1','b2','b3'].map((k,j)=>{const f=field(k,S[k],'c',null,'b');f.style.top=640+j*26+'px';return f}));
   const out=[slot('cover','Cover','cov R',[btn(S.dark?'Use white cover':'Use dark cover',()=>act(()=>{S.dark=!S.dark}))],front)];
-  S.pages.forEach((p,i)=>{const pg=el('div','pg'+(p.mid?' mid':'')+(p.price?'':' nop')),h=el('div','head'),l=el('div','list');
+  S.pages.forEach((p,i)=>{const pg=el('div','pg'+(p.mid?' mid':'')+(p.price?'':' nop')+(p.vin?' vin':'')),h=el('div','head'),l=el('div','list');
     pg.dataset.p=i;h.append(field('t',p.t,i));
     p.items.forEach((x,j)=>{const r=el('div','row'+(x.h!=null?' sub':''));r.dataset.i=j;
-      r.append(...(x.h!=null?['h']:['n','p','d','v']).map(k=>field(k,x[k],i,j)));
+      r.append(...(x.h!=null?['h']:['n','y','p','d','v']).map(k=>field(k,x[k],i,j)));
       if(ready){const g=el('i','grip');g.title='Drag to move';g.setAttribute('aria-hidden','true');const b=btn('×',()=>act(()=>{p=S.pages[i];p.items.splice(j,1);sel=null}),'x');b.setAttribute('aria-label','Remove '+(x.n||x.h||'item'));r.append(g,b)}
       l.append(r)});
     pg.append(h,field('s',p.s,i),l,field('o',p.o,i));
     const s=slot('page-'+(i+2),'Page '+(i+2),i%2?'R':'L',[btn('Add item',()=>add(i,it('','',''))),btn('Add subheading',()=>add(i,sub(''))),
-      menu([[p.mid?'Align left':'Center text',()=>act(()=>{S.pages[i].mid=!S.pages[i].mid})],[p.price?'Hide prices':'Show prices',()=>act(()=>{S.pages[i].price=!S.pages[i].price})],['Duplicate page',()=>act(()=>S.pages.splice(i+1,0,clean({pages:[S.pages[i]]}).pages[0]))],
+      menu([[p.mid?'Align left':'Center text',()=>act(()=>{S.pages[i].mid=!S.pages[i].mid})],[p.vin?'Hide vintages':'Show vintages',()=>act(()=>{S.pages[i].vin=!S.pages[i].vin})],[p.price?'Hide prices':'Show prices',()=>act(()=>{S.pages[i].price=!S.pages[i].price})],['Duplicate page',()=>act(()=>S.pages.splice(i+1,0,clean({pages:[S.pages[i]]}).pages[0]))],
         ['Move page earlier',()=>shift(i,-1),!i],['Move page later',()=>shift(i,1),i===n-1],['Clear items',()=>act(()=>{S.pages[i].items=[]})],['Delete page',()=>act(()=>S.pages.splice(i,1)),n<2]])],pg);
     s.insertBefore(btn('Too full. Move the extra to another page',()=>{push();spill(i);changed();say('Moved what didn’t fit to the next page')},'full'),s.lastChild);out.push(s)});
   for(let b=0;b<blanks();b++){const i=n+b,e=el('div','pg empty');e.append(el('div','','Blank. A folded booklet needs a multiple of four pages.'),btn('Use this page',addPage));out.push(slot('page-'+(i+2),'Page '+(i+2),i%2?'R':'L',[],e))}
@@ -207,12 +210,12 @@ function spill(i){render();if(!bad.has(S.pages[i]))return;const p=S.pages[i],l=p
   let c=[...l.children].findIndex(r=>r.offsetTop+r.offsetHeight>l.clientHeight);if(c<1)return;
   while(c>1&&p.items[c-1].h!=null)c--;
   const more=p.items.splice(c),q=S.pages[i+1];
-  if(q&&q.t===p.t)q.items.unshift(...more);else S.pages.splice(i+1,0,{t:p.t,s:p.s,o:p.o,mid:p.mid,price:p.price,items:more});
+  if(q&&q.t===p.t)q.items.unshift(...more);else S.pages.splice(i+1,0,{t:p.t,s:p.s,o:p.o,mid:p.mid,price:p.price,vin:p.vin,items:more});
   spill(i+1)}
 function add(i,x){const p=S.pages[i],j=sel&&sel[0]===i?sel[1]+1:p.items.length,n=S.pages.length;push();p.items.splice(j,0,x);render();
   if(bad.has(p)){spill(i);say('Page full, so it continues on the next page')}
   const a=S.pages.findIndex(q=>q.items.includes(x));sel=[a,S.pages[a].items.indexOf(x)];mark();changed(S.pages.length>n);focus(a,sel[1],x.h!=null?'h':'n')}
-function addPage(){const i=S.pages.length;if(act(()=>S.pages.push({t:'',s:'',o:'',mid:true,price:false,items:[it('','','')]}))){$('page-'+(i+2)).scrollIntoView();focus(i,null,'t')}}
+function addPage(){const i=S.pages.length;if(act(()=>S.pages.push({t:'',s:'',o:'',mid:true,price:false,vin:false,items:[it('','','')]}))){$('page-'+(i+2)).scrollIntoView();focus(i,null,'t')}}
 function shift(i,d){act(()=>{const[p]=S.pages.splice(i,1);S.pages.splice(i+d,0,p)});$('page-'+(i+2+d))?.scrollIntoView({block:'nearest'})}
 const find=(p,i,k)=>book.querySelector(`.f[data-p="${p}"]${i==null?':not([data-i])':`[data-i="${i}"]`}[data-k="${k}"]`);
 function toEnd(e){e.focus();const r=document.createRange();r.selectNodeContents(e);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}
@@ -243,8 +246,8 @@ book.addEventListener('blur',e=>{const f=e.target.closest?.('.f');if(!f||drawing
 book.addEventListener('drop',e=>e.preventDefault());
 book.addEventListener('paste',e=>{const f=e.target.closest('.f');if(!f)return;e.preventDefault();const t=e.clipboardData.getData('text/plain').replace(/\r/g,'').replace(/\n+$/,'');
   if(!t.includes('\t')||f.dataset.i==null||f.dataset.k==='h'){document.execCommand('insertText',false,t.replace(/\s*[\n\t]\s*/g,' '));return}
-  const p=+f.dataset.p,i=+f.dataset.i,a=S.pages[p].items,x=a[i],blank=!x.n&&!x.d&&!x.p&&!x.v;push();
-  a.splice(blank?i:i+1,blank?1:0,...t.split('\n').filter(r=>r.trim()).map(r=>{const c=r.split('\t').map(v=>v.trim());return c.length===2?it(c[0],'',c[1]):it(c[0],c[1],c[2]||'')}));
+  const p=+f.dataset.p,i=+f.dataset.i,a=S.pages[p].items,x=a[i],blank=!x.n&&!x.d&&!x.p&&!x.v&&!x.y;push();
+  a.splice(blank?i:i+1,blank?1:0,...t.split('\n').filter(r=>r.trim()).map(r=>{const c=r.split('\t').map(v=>v.trim());return c.length===2?it(c[0],'',c[1]):c.length>3?it(c[0],c[1],c[3],'',c[2]):it(c[0],c[1],c[2]||'')}));
   sel=null;spill(p);changed()});
 document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey))return;const k=e.key.toLowerCase();if(k==='z'||k==='y'){e.preventDefault();step(k==='y'||e.shiftKey)}});
 function step(fwd){const a=fwd?future:past,b=fwd?past:future;if(!a.length||!ready)return;b.push(copy());S=a.pop();sel=null;lastKey='';render();changed()}
